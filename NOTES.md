@@ -80,3 +80,6 @@ Built 2026-11-06, extended 2026-11-12. It's a static site with six pages and no 
 - "Lot arrived" shows the list's orders at the printer, all ticked. Untick what didn't come; ticked become Ready to collect.
 - Each list has its own printer list (Excel/PDF). The per-order status dropdown is gone. Hand over stays blocked until paid.
 - Real build: table kit_lists (id, no, created_at, sent_at, received_at) and kit_orders.list_id, extra, status.
+
+## Site update (2026-12-08): one menu everywhere
+- Club, Squad, Season stats, Kit and Join now use the home page's menu: the gold-marked side rail on desktop, the CTCC bar + Menu sheet on phone and tablet. The current page is marked (rail marker, "You're here" in the sheet). Shared script: js/nav.js.

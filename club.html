@@ -29,17 +29,35 @@
 </head>
 <body class="sub">
 <a class="skip" href="#main">Skip to content</a>
-<header class="sp-top">
-  <a class="id" href="index.html" aria-label="Ceylon Tampere Cricket Club, home"><img src="media/crest-128.png" alt="" width="36" height="36"><b>CTCC</b></a>
-  <nav class="pn" aria-label="Pages">
-    <a href="club.html">Club</a>
-    <a href="squad.html">Squad</a>
-    <a href="season.html">Season 2026</a>
-    <a href="kit.html">Kit order</a>
-    <a href="join.html">Membership</a>
-  </nav>
-  <a class="btn btn-gold sm" href="join.html"><span>Join<span class="hide-s"> for 2027</span></span></a>
+<!-- Same menu as the home page: desktop rail, phone bar + sheet -->
+<nav class="rail" aria-label="Sections">
+  <a href="index.html" aria-label="Ceylon Tampere Cricket Club, home"><img class="crest" src="media/crest-128.png" alt="" width="52" height="52"></a>
+  <div class="rnav"><span class="mark" aria-hidden="true"></span><ol>
+    <li><a href="index.html#season"><span>Season</span></a></li>
+    <li><a href="index.html#honours"><span>Honours</span></a></li>
+    <li><a href="club.html" aria-current="true"><span>Club</span></a></li>
+    <li><a href="squad.html"><span>Squad</span></a></li>
+    <li><a href="kit.html"><span>Kit</span></a></li>
+  </ol></div>
+  <a class="join-v" href="join.html">Join 2027</a>
+</nav>
+<header class="topbar">
+  <a class="id" href="index.html" aria-label="Ceylon Tampere Cricket Club, home"><img src="media/crest-128.png" alt="" width="38" height="38"><b>CTCC</b></a>
+  <button class="menu-btn" type="button" aria-controls="sheet" aria-expanded="false">Menu</button>
 </header>
+<div class="scrim" data-close></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <nav>
+    <a href="index.html"><span><b>Home</b></span><i>Start page</i></a>
+    <a href="index.html#season"><span><b>Season</b> 2026</span><i>Road to the trophy</i></a>
+    <a href="club.html" aria-current="page"><span><b>The</b> club</span><i>Vision, committee</i></a>
+    <a href="squad.html"><span><b>The</b> squad</span><i>Captains, players</i></a>
+    <a href="kit.html"><span><b>Kit</b> order</span><i>Reserve a number</i></a>
+    <a href="season.html"><span><b>Stats</b> page</span><i>Full tables</i></a>
+  </nav>
+  <a class="btn btn-ink" href="join.html">Become a member</a>
+</div>
 
 <main id="main">
   <section class="pg-hero night">
@@ -140,5 +158,6 @@
   </div>
 </footer>
 <script type="module" src="js/page.js"></script>
+<script type="module" src="js/nav.js"></script>
 </body>
 </html>
