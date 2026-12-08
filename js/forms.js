@@ -28,14 +28,14 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('ctcc_demo_' + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('ctcc_demo_' + k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
-const demoSeed = () => { const n = store.get('numbers', null); if (n) return n; const s = { 7: 'demo', 10: 'demo', 18: 'demo', 45: 'demo' }; store.set('numbers', s); return s; };
+const demoSeed = () => { const n = store.get('numbers', null); if (n) return n; const s = { 0: 'demo', 7: 'demo', 10: 'demo', 18: 'demo', 45: 'demo', 99: 'demo', 333: 'demo', 1001: 'demo' }; store.set('numbers', s); return s; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const nextSeq = (k) => { const n = store.get('seq_' + k, 0) + 1; store.set('seq_' + k, n); return n; };
 const yy = String(CONFIG.season).slice(-2);
 
 function lowestFree(taken) {
-  const { numberMin, numberMax, blocked } = CONFIG.kit;
-  for (let n = numberMin; n <= numberMax; n++) if (!taken.has(n) && !blocked.includes(n)) return n;
+  const { numberMin, blocked } = CONFIG.kit;
+  for (let n = numberMin; n < numberMin + 1e6; n++) if (!taken.has(n) && !blocked.includes(n)) return n;
   return null;
 }
 

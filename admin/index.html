@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Committee · Ceylon Tampere CC</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070F2A">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CTCC Admin">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="icon" href="/media/crest-128.png">
+<link rel="apple-touch-icon" href="/media/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<a class="skip" id="skip" href="#view">Skip to content</a>
+
+<!-- Sign in -->
+<section class="login" id="login" hidden>
+  <form class="login-card" id="loginForm" novalidate>
+    <img class="crest" src="/media/crest-128.png" alt="" width="128" height="128">
+    <h1><b>Committee</b>sign in</h1>
+    <p class="sub">Ceylon Tampere Cricket Club</p>
+    <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" placeholder="you@example.com…" required></label>
+    <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required></label>
+    <button class="btn btn-gold btn-block" type="submit">Sign in</button>
+    <div class="demo-pick">
+      <p>Demo: no account needed. Try each role:</p>
+      <div class="row">
+        <button type="button" class="btn-ghost-d" data-demo="admin">Admin (treasurer)</button>
+        <button type="button" class="btn-ghost-d" data-demo="viewer">Viewer (board)</button>
+      </div>
+    </div>
+    <p class="note">Only committee members invited by the club can sign in.</p>
+  </form>
+</section>
+
+<!-- App -->
+<div class="app" id="app" hidden>
+  <aside class="rail" aria-label="Main">
+    <div class="brand"><img src="/media/crest-128.png" alt="" width="128" height="128"><div><b>CTCC</b><span>Committee panel</span></div></div>
+    <nav id="railNav"></nav>
+    <div class="me" id="railMe"></div>
+  </aside>
+
+  <header class="top">
+    <div class="brand"><img src="/media/crest-128.png" alt="" width="128" height="128"><div><b>CTCC</b><span id="topSub">Committee</span></div></div>
+    <span class="live" title="Changes from other committee members appear instantly"><i></i>Live</span>
+    <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="More pages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>
+  </header>
+
+  <div class="demo-bar" id="demoBar">
+    <span>Demo with made-up members and payments. Nothing is saved online.</span>
+    <button type="button" id="resetDemo">Reset demo data</button>
+  </div>
+
+  <main class="view" id="view" tabindex="-1"></main>
+
+  <nav class="tabs" id="tabs" aria-label="Main"></nav>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <header><h2 id="sheetTitle"></h2><button type="button" class="x" id="sheetX" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body" id="sheetBody"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
+
+<script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

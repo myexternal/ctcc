@@ -1,12 +1,13 @@
 // Membership sign-up and fee payment.
 import { CONFIG } from './config.js';
 import { DEMO, money, esc, joinClub, paymentHTML, viiteGroups, demoBanner } from './forms.js';
+import { catalogue } from './catalogue.js';
 import './page.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const form = $('#joinForm'), errEl = $('#err'), submit = $('#submit'), done = $('#done');
-const T = CONFIG.membership.tiers;
+const T = catalogue().tiers;   // admins edit fees in the committee panel
 demoBanner($('#demo'));
 
 $('#feeHint').textContent = CONFIG.PRICES_CONFIRMED ? `Fees are for the ${CONFIG.season} season.` : 'Fees are examples until the club confirms them.';

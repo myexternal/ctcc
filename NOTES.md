@@ -46,3 +46,37 @@ Built 2026-11-06, extended 2026-11-12. It's a static site with six pages and no 
 - Link preview: `media/share.jpg` (crest on navy, 1200×630). Both pages point to it with the full URL on https://ctcc-p6n1.onrender.com/. **If the site moves to its own domain, change those URLs in both pages** (search for onrender.com).
 - On older phones, check that the 3D lion drags smoothly. It renders only while it's on screen, and with reduced motion it stays still in the crest pose.
 - Higgsfield cost for the first build: about 13 credits (the 3D lion and ball images; the ball images were removed on 2026-11-12).
+
+## Committee panel (demo, 2026-12-03)
+- `/admin/` is a clickable DEMO of the committee panel: made-up members, payments and kit orders, kept only in the visitor's browser. Nothing is sent anywhere.
+- Roles in the demo: Admin (can mark payments and edit) and Viewer (can view and export).
+- Plan and open questions: the "CTCC admin panel and database plan" doc. The real build connects it to Supabase (free plan, EU region, daily keep-alive), with committee-only logins.
+- `/admin/` is marked noindex and isn't linked from the public site.
+- Added 2026-12-03: Money (transactions with slips, upcoming costs, events, sponsors, bank check, year-end P&L and balance sheet with "hide details"), Letters (templates on the letterhead), and every report as Excel or PDF. PDFs use the browser's Save as PDF. Letterhead placeholders: [Registered address], [Y-tunnus].
+
+## Panel update (2026-12-06)
+- PDF margins now live in @page (16 mm sides); wide tables shrink to fit.
+- Payments: "Record payment" takes any amount. It fills the oldest unpaid month first, then months ahead; anything over the season is kept as credit. Part-paid months show "€5 of €12". Other fees (joining, tournament...) are recorded the same way and go to Money as "Other fees".
+- Kit & fees page: admins add, edit, hide or remove kit items, sizes, prices, membership fees and other fees. Items or fees already used are hidden instead of deleted. Orders keep the price they were placed at.
+- The website's kit and join pages read the same list (js/catalogue.js). Demo: same browser. Live: from the database.
+- Team: admins add or remove committee logins and set Admin or Viewer access. The last Admin can't be removed or downgraded.
+- Kit page: type any shirt number (no 99 limit, 07 = 7), with free-number suggestions and a list of taken numbers. Training T-shirt replaced by Club jacket.
+
+## Panel update (2026-12-07)
+- Membership months are paid in order. Tapping a later month opens the payment sheet for everything owed up to it. Only the latest payment can be undone, so a month in the middle can never be unpaid.
+- Kit status is separate from payment: Ordered, At printer, Ready to collect, Delivered. Select orders lets admins move many orders at once (e.g. a batch to the printer, paid or not). Unpaid orders cannot be marked Delivered.
+
+## Panel update (2026-12-08): review fixes
+- Search on Payments and Kit (name, shirt number, order id). Filters and searches stay in the address, so reload, Back and shared links keep them. `?open=m:ID` opens a member directly.
+- Kit: "Mark paid" opens a small sheet where tapping the method saves. Ready + unpaid orders get "Paid & handed over" in one step; ready + paid get "Hand over". After a batch goes to the printer, a sheet offers that batch's printer list (Excel/PDF) and Undo. The printer list leaves out delivered orders.
+- Members: "Approve & next" walks through new signups; "Assign a number" and "Write a letter" start from the member's sheet with the member filled in.
+- Sheets: closing with unsaved typing asks "Discard your changes?"; the page behind is inert; errors show under the field they're about and focus it. Price fields reject letters.
+- Accessibility and polish: skip link, image sizes, aria-hidden icons, balanced headings, reduced motion, no keyboard pop-up on phones when a sheet opens, phone bar shows Money for admins and Numbers for viewers.
+
+## Panel update (2026-12-08): kit lists (printer lots)
+- Kits are ordered from the printer in lots. Each lot is a kit list: Open → At printer → Partly received → Received.
+- Orders not on a list are "New". A banner offers "Add all to List N" (the open list, or the last one) or "Start List N+1". Single orders: "Add to list" / "Change list". Several: Select orders → "Add to a list…" or "Take off list".
+- Adding to a list that was already sent marks the orders as extras. The list shows "N extras since it was sent" with "Send N extras", which opens a printer list of just those.
+- "Lot arrived" shows the list's orders at the printer, all ticked. Untick what didn't come; ticked become Ready to collect.
+- Each list has its own printer list (Excel/PDF). The per-order status dropdown is gone. Hand over stays blocked until paid.
+- Real build: table kit_lists (id, no, created_at, sent_at, received_at) and kit_orders.list_id, extra, status.

@@ -69,12 +69,13 @@
             <legend><span class="lbl">Step 2</span><b>Your shirt number</b></legend>
             <p class="hint">One number per player. If you've reserved one before, use the same email and you'll keep it.</p>
             <div class="npick">
-              <label class="fld"><span>Number</span><input id="num" name="number" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="–"></label>
+              <label class="fld"><span>Number</span><input id="num" name="number" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="–"></label>
               <button type="button" class="btn btn-line" id="auto" style="color:var(--ink)">Pick a free number for me</button>
               <p class="nstat" id="nstat" aria-live="polite"></p>
             </div>
-            <div class="nboard loading" id="board" role="group" aria-label="Shirt numbers"></div>
-            <p class="nkey"><span><i></i>Free</span><span class="s"><i></i>Your pick</span><span class="t"><i></i>Taken</span></p>
+            <p class="nrule">Type any whole number: 7, 23, 333, even 1001. 07 counts as 7.</p>
+            <div class="nfree" id="nfree"></div>
+            <details class="ntaken" id="ntaken" hidden></details>
             <div class="fields" style="margin-top:24px">
               <label class="fld"><span>Name on the back <i>(optional)</i></span><input id="shirtName" name="shirtName" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="e.g. DE ZOYSA"></label>
             </div>

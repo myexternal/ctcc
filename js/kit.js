@@ -1,12 +1,14 @@
 // Kit order: shirt number reservation (no duplicates), sizes, quantities.
 import { CONFIG } from './config.js';
 import { DEMO, money, esc, takenNumbers, placeOrder, demoBanner } from './forms.js';
+import { catalogue } from './catalogue.js';
 import './page.js';
 
 const K = CONFIG.kit;
+const ITEMS = catalogue().items;   // admins edit these in the committee panel
 const $ = (s, r = document) => r.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const form = $('#kitForm'), board = $('#board'), numIn = $('#num'), nstat = $('#nstat'), autoBtn = $('#auto');
+const form = $('#kitForm'), numIn = $('#num'), nstat = $('#nstat'), autoBtn = $('#auto');
 const sumNum = $('#sumNum'), sumNumNote = $('#sumNumNote'), sumName = $('#sumName'), sumItems = $('#sumItems'), sumTot = $('#sumTot');
 const errEl = $('#err'), submit = $('#submit'), done = $('#done');
 
@@ -14,70 +16,77 @@ demoBanner($('#demo'));
 let taken = new Set();
 let pick = null;      // chosen number
 let auto = false;     // "pick for me": the server assigns the lowest free number
-const qty = Object.fromEntries(K.items.map((i) => [i.id, 0]));
+const qty = Object.fromEntries(ITEMS.map((i) => [i.id, 0]));
 
-/* ---------- number board ---------- */
-const nums = []; for (let n = K.numberMin; n <= K.numberMax; n++) nums.push(n);
-board.innerHTML = nums.map((n) => `<button type="button" data-n="${n}" aria-pressed="false">${n}</button>`).join('');
-const btnOf = (n) => board.querySelector(`[data-n="${n}"]`);
+/* ---------- shirt number: type any number, no upper limit ---------- */
+// 07 is the same as 7, and 00 the same as 0.
+const MAXD = K.numberMaxDigits || 6;
 const isFree = (n) => !taken.has(n) && !K.blocked.includes(n);
-const lowestFree = () => nums.find(isFree) ?? null;
-const nearestFree = (n) => { for (let d = 1; d < nums.length; d++) { if (isFree(n + d) && n + d <= K.numberMax) return n + d; if (n - d >= K.numberMin && isFree(n - d)) return n - d; } return null; };
+const lowestFree = () => { for (let n = K.numberMin; n < K.numberMin + 1e6; n++) if (isFree(n)) return n; return null; };
+const freeNear = (n, count = 6) => { const out = []; for (let d = 1; out.length < count && d < 2000; d++) { if (n - d >= K.numberMin && isFree(n - d)) out.push(n - d); if (out.length < count && isFree(n + d)) out.push(n + d); } return out.sort((x, y) => x - y); };
+const firstFree = (count = 10) => { const out = []; for (let n = K.numberMin; out.length < count && n < K.numberMin + 1e6; n++) if (isFree(n)) out.push(n); return out; };
+const freeEl = $('#nfree'), takenEl = $('#ntaken');
 
-function paintBoard() {
-  board.querySelectorAll('button').forEach((b) => {
-    const n = +b.dataset.n; const t = !isFree(n);
-    b.disabled = t; b.setAttribute('aria-pressed', String(n === pick || (auto && n === lowestFree())));
-    b.setAttribute('aria-label', `${n}${t ? ', taken' : ''}`);
-  });
+function paintChips() {
+  const raw = numIn.value;
+  let list, label;
+  if (auto) { freeEl.innerHTML = ''; return; }
+  if (raw && !isFree(Number(raw))) { list = freeNear(Number(raw)); label = `Free near ${Number(raw)}`; }
+  else if (!raw) { list = firstFree(); label = 'Free right now'; }
+  else { freeEl.innerHTML = ''; return; }
+  freeEl.innerHTML = list.length ? `<span>${label}:</span>${list.map((n) => `<button type="button" data-n="${n}">${n}</button>`).join('')}` : '';
+}
+function paintTaken() {
+  const all = [...new Set([...taken, ...K.blocked])].sort((x, y) => x - y);
+  takenEl.hidden = !all.length;
+  takenEl.innerHTML = `<summary>Taken numbers (${all.length})</summary><p>${all.join(' · ')}</p>`;
 }
 async function loadTaken() {
-  board.classList.add('loading');
+  numIn.closest('.npick').classList.add('loading');
   try { taken = new Set(await takenNumbers()); }
   catch { nstat.className = 'nstat no'; nstat.textContent = "Couldn't load the taken numbers. Check your connection and reload."; }
-  board.classList.remove('loading'); paintBoard(); status();
+  numIn.closest('.npick').classList.remove('loading');
+  readInput(); paintTaken();
 }
 
-function setPick(n, from) {
+function setPick(n) {
   auto = false; autoBtn.setAttribute('aria-pressed', 'false');
-  pick = n;
-  if (from !== 'input') numIn.value = n ?? '';
-  paintBoard(); status(); summary();
-  if (n != null && !reduce) { const b = btnOf(n); b && b.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }); }
+  numIn.value = n == null ? '' : String(n);
+  readInput();
+  if (n != null && !reduce) numIn.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
 }
 function status(extra) {
   numIn.removeAttribute('aria-invalid');
   if (extra) { nstat.className = 'nstat no'; nstat.textContent = extra; return; }
   if (auto) { const l = lowestFree(); nstat.className = 'nstat ok'; nstat.textContent = l == null ? 'Sorry, every number is taken.' : `We'll reserve the lowest free number when you order: right now that's ${l}.`; return; }
-  const raw = numIn.value.trim();
+  const raw = numIn.value;
   if (!raw) { nstat.className = 'nstat'; nstat.textContent = ''; return; }
   const n = Number(raw);
-  if (!Number.isInteger(n) || n < K.numberMin || n > K.numberMax) { numIn.setAttribute('aria-invalid', 'true'); nstat.className = 'nstat no'; nstat.textContent = `Choose a number from ${K.numberMin} to ${K.numberMax}.`; return; }
-  if (!isFree(n)) { const alt = nearestFree(n); numIn.setAttribute('aria-invalid', 'true'); nstat.className = 'nstat no'; nstat.textContent = `${n} is taken.${alt != null ? ` ${alt} is free.` : ''}`; return; }
+  if (!isFree(n)) { numIn.setAttribute('aria-invalid', 'true'); nstat.className = 'nstat no'; nstat.textContent = `${n} is taken. Pick one of the free numbers below, or try another.`; return; }
   nstat.className = 'nstat ok'; nstat.textContent = `${n} is free.`;
 }
-
-board.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const n = +b.dataset.n; setPick(pick === n ? null : n); });
-numIn.addEventListener('input', () => {
-  numIn.value = numIn.value.replace(/\D/g, '').slice(0, 2);
-  const n = numIn.value === '' ? null : Number(numIn.value);
-  pick = n != null && Number.isInteger(n) && n >= K.numberMin && n <= K.numberMax && isFree(n) ? n : null;
-  auto = false; autoBtn.setAttribute('aria-pressed', 'false');
-  paintBoard(); status(); summary();
-});
+// Reads the box: digits only, leading zeros dropped (07 becomes 7).
+function readInput() {
+  let v = numIn.value.replace(/\D/g, '').slice(0, MAXD);
+  if (v.length > 1) v = String(Number(v));
+  if (v !== numIn.value) numIn.value = v;
+  pick = v !== '' && isFree(Number(v)) ? Number(v) : null;
+  status(); paintChips(); summary();
+}
+numIn.addEventListener('input', () => { auto = false; autoBtn.setAttribute('aria-pressed', 'false'); readInput(); });
+freeEl.addEventListener('click', (e) => { const b = e.target.closest('button[data-n]'); if (b) setPick(Number(b.dataset.n)); });
 autoBtn.addEventListener('click', () => {
   auto = !auto; autoBtn.setAttribute('aria-pressed', String(auto));
   if (auto) { pick = null; numIn.value = ''; }
-  paintBoard(); status(); summary();
-  const l = lowestFree(); if (auto && l != null) btnOf(l).scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  status(); paintChips(); summary();
 });
 
 /* ---------- items ---------- */
 $('#priceHint').textContent = CONFIG.PRICES_CONFIRMED ? 'Choose a size and how many you want.' : 'Prices are examples until the club confirms them.';
-$('#items').innerHTML = K.items.map((it) => `
+$('#items').innerHTML = ITEMS.map((it) => `
   <li class="item" data-id="${it.id}">
     <div class="in"><b>${esc(it.name)}</b>${it.note ? `<span>${esc(it.note)}</span>` : ''}<span class="pr">${money(it.price)}</span></div>
-    ${it.sizes ? `<select class="sz" aria-label="${esc(it.name)} size"><option value="">Size</option>${K.sizes.map((s) => `<option>${s}</option>`).join('')}</select>` : '<span></span>'}
+    ${it.sizes?.length ? `<select class="sz" aria-label="${esc(it.name)} size"><option value="">Size</option>${it.sizes.map((s) => `<option>${esc(s)}</option>`).join('')}</select>` : '<span class="one">One size</span>'}
     <div class="stepper" role="group" aria-label="${esc(it.name)} quantity">
       <button type="button" data-d="-1" aria-label="One fewer" disabled>−</button><output aria-live="polite">0</output><button type="button" data-d="1" aria-label="One more">+</button>
     </div>
@@ -98,8 +107,8 @@ $('#shirtName').addEventListener('input', (e) => { const v = e.target.value.toUp
 
 /* ---------- summary ---------- */
 function lines() {
-  return K.items.filter((it) => qty[it.id] > 0).map((it) => {
-    const li = $(`.item[data-id="${it.id}"]`); const size = it.sizes ? li.querySelector('.sz').value : '';
+  return ITEMS.filter((it) => qty[it.id] > 0).map((it) => {
+    const li = $(`.item[data-id="${it.id}"]`); const size = it.sizes?.length ? li.querySelector('.sz').value : '';
     return { id: it.id, name: it.name, size, qty: qty[it.id], total: it.price * qty[it.id] };
   });
 }
@@ -126,7 +135,7 @@ function check() {
   if (first) return { el: first, m: 'Please fill in your details.' };
   if (!auto && pick == null) return { el: numIn, m: 'Choose a shirt number, or tap "Pick a free number for me".' };
   const L = lines(); if (!L.length) return { el: $('#items .stepper button[data-d="1"]'), m: 'Add at least one item.' };
-  const noSize = K.items.find((it) => it.sizes && qty[it.id] > 0 && !$(`.item[data-id="${it.id}"] .sz`).value);
+  const noSize = ITEMS.find((it) => it.sizes?.length && qty[it.id] > 0 && !$(`.item[data-id="${it.id}"] .sz`).value);
   if (noSize) { const s = $(`.item[data-id="${noSize.id}"] .sz`); s.setAttribute('aria-invalid', 'true'); return { el: s, m: `Choose a size for the ${noSize.name.toLowerCase()}.` }; }
   return null;
 }

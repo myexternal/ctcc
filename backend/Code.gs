@@ -6,14 +6,14 @@
 
 const SETTINGS = {
   SEASON: 2027,
-  NUMBER_MIN: 1,
-  NUMBER_MAX: 99,
+  NUMBER_MIN: 0,
+  NUMBER_MAX: 999999,              // no real limit: 07 is the same as 7
   BLOCKED: [],                       // numbers nobody can reserve
   NOTIFY: 'ceylontamperecricket@gmail.com', // gets an email for every order and new member
   SEND_CONFIRMATIONS: true,          // email the person a copy
   // Prices and fees: the server works out totals itself, so nobody can change them in the browser.
-  ITEMS: { shirt: 35, shirt_ls: 40, trousers: 30, cap: 15, training: 20 },
-  ITEM_NAMES: { shirt: 'Playing shirt', shirt_ls: 'Playing shirt, long sleeve', trousers: 'Playing trousers', cap: 'Cap', training: 'Training T-shirt' },
+  ITEMS: { shirt: 35, shirt_ls: 40, trousers: 30, cap: 15, jacket: 60 },
+  ITEM_NAMES: { shirt: 'Playing shirt', shirt_ls: 'Playing shirt, long sleeve', trousers: 'Playing trousers', cap: 'Cap', jacket: 'Club jacket' },
   TIERS: { player: 120, student: 80, supporter: 25 },
   TIER_NAMES: { player: 'Playing member', student: 'Student player', supporter: 'Supporter' },
   MAX_QTY: 5,
